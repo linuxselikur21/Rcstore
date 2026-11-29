@@ -43,7 +43,7 @@ export function makeCartItemId(productId: string, size: string, color: string): 
 
 export async function checkIsAdmin(uid: string, email: string | null): Promise<boolean> {
   if (!uid) return false;
-  if (email === 'linuxselikur@gmail.com') return true;
+  if (email === 'rbgclothstore21@gmail.com') return true;
   try {
     const snap = await getDoc(doc(db, 'admins', uid));
     return snap.exists();
