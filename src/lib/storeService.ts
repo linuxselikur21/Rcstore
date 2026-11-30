@@ -757,6 +757,17 @@ export async function updateOrderStatusById(orderId: string, status: OrderStatus
   }
 }
 
+export async function deleteOrderById(orderId: string): Promise<void> {
+  const path = `orders/${orderId}`;
+  try {
+    const items = await getDocs(collection(db, 'orders', orderId, 'items'));
+    await Promise.all(items.docs.map((item) => deleteDoc(item.ref)));
+    await deleteDoc(doc(db, 'orders', orderId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 // --- Newsletter & Contact ---
 export async function subscribeNewsletterEmail(email: string): Promise<void> {
   const id = makeSafeId('sub');

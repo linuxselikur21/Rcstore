@@ -20,6 +20,7 @@ import { StoreImage } from '../components/StoreImage';
 import { useStore } from '../context/StoreContext';
 import {
   deleteCategoryById,
+  deleteOrderById,
   deleteProductById,
   fetchAllUsers,
   fetchContactMessages,
@@ -96,6 +97,7 @@ export const AdminPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [deletingOrderId, setDeletingOrderId] = useState<string | null>(null);
   const [registeredUsers, setRegisteredUsers] = useState<UserProfile[]>([]);
   const [usersLoading, setUsersLoading] = useState(false);
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
@@ -464,6 +466,27 @@ export const AdminPage: React.FC = () => {
       showToast(`Status pesanan diubah menjadi ${status}.`, 'success');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Gagal mengubah status pesanan.', 'error');
+    }
+  };
+
+  const handleDeleteOrder = async (order: Order) => {
+    const confirmed = window.confirm(
+      `Hapus pesanan ${order.orderNumber} secara permanen? Tindakan ini tidak dapat dibatalkan.`
+    );
+    if (!confirmed) return;
+
+    setDeletingOrderId(order.id);
+    try {
+      await deleteOrderById(order.id);
+      if (selectedOrder?.id === order.id) {
+        setSelectedOrder(null);
+        setSelectedOrderItems([]);
+      }
+      showToast(`Pesanan ${order.orderNumber} berhasil dihapus.`, 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menghapus pesanan.', 'error');
+    } finally {
+      setDeletingOrderId(null);
     }
   };
 
@@ -976,7 +999,7 @@ export const AdminPage: React.FC = () => {
                   <th className="py-3 px-4">Pembayaran</th>
                   <th className="py-3 px-4 text-right">Total</th>
                   <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Detail</th>
+                  <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 tabular-nums">
@@ -1020,14 +1043,26 @@ export const AdminPage: React.FC = () => {
                         </select>
                       </td>
                       <td className="py-3 px-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleViewOrder(o)}
-                          className="h-8 px-3 border border-zinc-300 text-xs font-medium inline-flex items-center gap-1.5 hover:border-zinc-950"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>Detail</span>
-                        </button>
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleViewOrder(o)}
+                            className="h-8 px-3 border border-zinc-300 text-xs font-medium inline-flex items-center gap-1.5 hover:border-zinc-950"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Detail</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteOrder(o)}
+                            disabled={deletingOrderId !== null}
+                            aria-label={`Hapus pesanan ${o.orderNumber}`}
+                            className="h-8 px-3 bg-red-600 text-white text-xs font-medium inline-flex items-center gap-1.5 hover:bg-red-700 disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>{deletingOrderId === o.id ? 'Menghapus...' : 'Hapus'}</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
