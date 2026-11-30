@@ -57,9 +57,9 @@ export const Navbar: React.FC = () => {
           <NavLink to="/" end className={navLinkClass}>
             Home
           </NavLink>
-          <NavLink to="/shop" className={navLinkClass}>
+          {/* <NavLink to="/shop" className={navLinkClass}>
             Shop
-          </NavLink>
+          </NavLink> */}
           <a
             href="#categories"
             onClick={handleCategoriesClick}
